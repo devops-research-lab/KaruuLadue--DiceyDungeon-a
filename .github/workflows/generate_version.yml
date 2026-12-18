@@ -1,35 +1,22 @@
 name: Generate Version
-
-on:
-  push:
-    branches:
-      - main
-
 jobs:
   generate_version:
     runs-on: ubuntu-latest
-
     steps:
     - name: Checkout repository
       uses: actions/checkout@v2
-
     - name: Generate version.json
-      run: |
-        echo "{\"version\": \"$(git rev-parse --short HEAD)\"}" > version.json
+      run: 'echo "{\"version\": \"$(git rev-parse --short HEAD)\"}" > version.json
+
         cat version.json
 
+        '
     - name: Commit and push version.json
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        git config --global user.name 'github-actions'
-        git config --global user.email 'github-actions@github.com'
-
-        # Check if the file changed before committing
-        git add version.json
-        if git diff-index --quiet HEAD; then
-          echo "No changes to commit."
-        else
-          git commit -m "Update version.json [skip ci]"
-          git push
-        fi
+      run: "git config --global user.name 'github-actions'\ngit config --global user.email 'github-actions@github.com'\n\n# Check if the file changed before committing\ngit add version.json\nif git diff-index --quiet HEAD; then\n  echo \"No changes to commit.\"\nelse\n  git commit -m \"Update version.json [skip ci]\"\n  git push\nfi\n"
+'on':
+  push:
+    branches:
+    - main
+  workflow_dispatch: null
